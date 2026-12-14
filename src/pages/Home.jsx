@@ -351,18 +351,6 @@ export default function Home() {
               </span>
             </label>
 
-            {errors.length > 0 && (
-              <div className="alert alert-error" role="alert">
-                <strong>Soubor nebyl uložen:</strong>
-                {hasData && <span> původní data zůstávají zachována.</span>}
-                <ul>
-                  {errors.map((err) => (
-                    <li key={err}>{err}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
             <details className="format-hint">
               <summary>Očekávaný formát souboru</summary>
               <pre>{`rok,prijem
@@ -478,6 +466,18 @@ export default function Home() {
               </div>
             )}
           </form>
+        )}
+
+        {errors.length > 0 && (
+          <div className="alert alert-error" role="alert">
+            <strong>Data nebyla uložena:</strong>
+            {hasData && <span> původní data zůstávají zachována.</span>}
+            <ul>
+              {errors.map((err) => (
+                <li key={err}>{err}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 
@@ -686,17 +686,6 @@ function BenchmarkPanel({ benchmark, onShare }) {
               Sloupce: year ({YEAR_MIN}–{YEAR_MAX}) a čistý roční příjem v CZK.
             </span>
           </label>
-          {errors.length > 0 && (
-            <div className="alert alert-error" role="alert">
-              <strong>Benchmark nebyl uložen:</strong>
-              {hasData && <span> původní benchmark zůstává zachován.</span>}
-              <ul>
-                {errors.map((error) => (
-                  <li key={error}>{error}</li>
-                ))}
-              </ul>
-            </div>
-          )}
         </>
       ) : mode === 'average-wage' ? (
         <form className="average-wage-form" onSubmit={handleAverageWageImport}>
@@ -791,6 +780,17 @@ function BenchmarkPanel({ benchmark, onShare }) {
             </div>
           )}
         </form>
+      )}
+      {errors.length > 0 && (
+        <div className="alert alert-error" role="alert">
+          <strong>Benchmark nebyl uložen:</strong>
+          {hasData && <span> původní benchmark zůstává zachován.</span>}
+          <ul>
+            {errors.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )
