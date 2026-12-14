@@ -39,7 +39,7 @@ Všechna srovnávací data jsou přibalená v `src/data/` jako CSV. Ceny aktiv s
 | Inflace – průměrná roční míra (CEN0101H) | [ČSÚ – CEN0101H](https://data.csu.gov.cz/datastat/info/SADA/CEN0101H) | 1997–2025 | Filtrováno skriptem `transform_cen0101h.py` |
 | Nemovitosti – kupní ceny za m² (CEN0402) | [ČSÚ – CEN0402](https://data.csu.gov.cz/datastat/info/SADA/CEN0402) | 2019–2025 | Jen jednoleté údaje, skript `transform_cen0402.py` |
 | Průměrné mzdy pro odhad příjmu (MZDQ1T5) | ČSÚ – průměrné mzdy | 2011–2026 | Pro ukončené roky se bere 4. čtvrtletí, pro aktuální rok nejnovější dostupné; čistý příjem ≈ hrubá mzda × 75 % × 12 |
-| Kurzy EUR / USD | [Kurzy.cz – jednotný kurz (dle ČNB)](https://www.kurzy.cz/kurzy-men/jednotny-kurz/) | 2010–2025 | Průměrný roční kurz pro přepočet do CZK |
+| Kurzy EUR / USD | [Kurzy.cz – jednotný kurz (dle ČNB)](https://www.kurzy.cz/kurzy-men/jednotny-kurz/) | 1993–2025 | Jednotný kurz = průměr kurzů ČNB k poslednímu dni každého měsíce, zaokrouhlený na 2 desetinná místa. Roky 1993–2009 dopočítány stejnou metodou z [denních kurzů ČNB](https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/rok.txt?rok=2009). Do roku 1998 je místo EUR použita ECU (převedena na EUR v poměru 1:1). |
 | Bitcoin (BTC.V) | [Stooq – BTC.V](https://stooq.com/q/d/?s=btc.v) | 2010–2026 | Cena v USD na konci roku |
 | Zlato (XAUUSD) | [Stooq – XAUUSD](https://stooq.com/q/d/?s=xauusd) | 2010–2026 | Cena v USD/oz na konci roku |
 | S&P 500 (SPY.US) | [Stooq – SPY.US](https://stooq.com/q/d/?s=spy.us) | 2005–2026 | Cena fondu SPDR S&P 500 v USD na konci roku |

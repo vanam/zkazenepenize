@@ -73,6 +73,7 @@ export default function PrijemVMenach() {
         <a href="https://www.kurzy.cz/kurzy-men/jednotny-kurz/" target="_blank" rel="noreferrer">
           Kurzy.cz – jednotný kurz
         </a>
+        {rows[0]?.year < 1999 && ' (do roku 1998 ECU místo EUR)'}
       </p>
 
       <div className="stat-row">
