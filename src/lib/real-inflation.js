@@ -1,4 +1,9 @@
-import { parseRealEstateCsv, parseYearlyCsv } from './utils.js'
+import btcCsv from '../data/btc_v_y.csv?raw'
+import xauCsv from '../data/xauusd_y.csv?raw'
+import spyCsv from '../data/spy_us_y.csv?raw'
+import cen0402Csv from '../data/CEN0402-transformed.csv?raw'
+import kurzyCsv from '../data/kurzy-men.csv?raw'
+import { parseRatesCsv, parseRealEstateCsv, parseYearlyCsv } from './utils.js'
 
 export const REAL_INFLATION_ASSET_KEYS = ['btc', 'gold', 'sp500', 'realEstate']
 
@@ -53,20 +58,31 @@ export function parseRealEstateNationalFlats(csvText) {
   return [...byYear.entries()].map(([year, close]) => ({ year, close }))
 }
 
-function changesByAssetFromSources({ btcCsv, xauCsv, sp500Csv, realEstateCsv }) {
-  return {
-    btc: yearlyChanges(parseYearlyCsv(btcCsv)),
-    gold: yearlyChanges(parseYearlyCsv(xauCsv)),
-    sp500: yearlyChanges(parseYearlyCsv(sp500Csv)),
-    realEstate: yearlyChanges(parseRealEstateNationalFlats(realEstateCsv)),
-  }
+// Converts USD year-end closes to CZK with the yearly USD/CZK rate.
+// Years without a rate are dropped.
+function usdToCzk(prices, usdRateByYear) {
+  return prices.flatMap(({ year, close }) => {
+    const rate = usdRateByYear.get(year)
+    return rate ? [{ year, close: close * rate }] : []
+  })
+}
+
+const usdRateByYear = new Map(parseRatesCsv(kurzyCsv).map((row) => [row.year, row.usd]))
+
+// Year-over-year price changes (%) per basket asset, all measured in CZK
+// so they are comparable with CZK income.
+export const REAL_INFLATION_CHANGES = {
+  btc: yearlyChanges(usdToCzk(parseYearlyCsv(btcCsv), usdRateByYear)),
+  gold: yearlyChanges(usdToCzk(parseYearlyCsv(xauCsv), usdRateByYear)),
+  sp500: yearlyChanges(usdToCzk(parseYearlyCsv(spyCsv), usdRateByYear)),
+  realEstate: yearlyChanges(parseRealEstateNationalFlats(cen0402Csv)),
 }
 
 // Weighted average of yearly asset changes for the given weights.
 // A year is included when at least one asset with weight > 0 has data;
 // the average is renormalized over the available assets.
-export function computeRealInflationByYear(sources, weights) {
-  const changes = changesByAssetFromSources(sources)
+export function computeRealInflationByYear(weights) {
+  const changes = REAL_INFLATION_CHANGES
   const years = new Set()
   for (const assetChanges of Object.values(changes)) {
     for (const year of assetChanges.keys()) years.add(year)

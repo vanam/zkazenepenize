@@ -1,29 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import btcCsv from '../data/btc_v_y.csv?raw'
-import xauCsv from '../data/xauusd_y.csv?raw'
-import spyCsv from '../data/spy_us_y.csv?raw'
-import cen0402Csv from '../data/CEN0402-transformed.csv?raw'
 import { useSettings } from '../state/settings-context.js'
 import {
   formatNumber,
   formatSignedPercentage,
   getChangeClassName,
-  parseYearlyCsv,
 } from '../lib/utils.js'
 import {
   DEFAULT_REAL_INFLATION_WEIGHTS,
   REAL_INFLATION_WEIGHTS_KEY,
   clampRealInflationWeight,
   loadRealInflationWeights,
-  parseRealEstateNationalFlats,
-  yearlyChanges,
+  REAL_INFLATION_CHANGES,
 } from '../lib/real-inflation.js'
 
 const ASSETS = [
-  { key: 'btc', name: 'Bitcoin', short: 'BTC', color: '#f7931a', source: 'Stooq – BTC.V, cena na konci roku v USD' },
-  { key: 'gold', name: 'Zlato', short: 'XAU', color: '#ca8a04', source: 'Stooq – XAUUSD, cena na konci roku v USD/oz' },
-  { key: 'sp500', name: 'S&P 500', short: 'SPY', color: '#16a34a', source: 'Stooq – SPY.US, cena fondu na konci roku v USD' },
+  { key: 'btc', name: 'Bitcoin', short: 'BTC', color: '#f7931a', source: 'Stooq – BTC.V, cena na konci roku v USD přepočtená na CZK' },
+  { key: 'gold', name: 'Zlato', short: 'XAU', color: '#ca8a04', source: 'Stooq – XAUUSD, cena na konci roku v USD/oz přepočtená na CZK' },
+  { key: 'sp500', name: 'S&P 500', short: 'SPY', color: '#16a34a', source: 'Stooq – SPY.US, cena fondu na konci roku v USD přepočtená na CZK' },
   { key: 'realEstate', name: 'Nemovitosti', short: 'm²', color: '#0e7490', source: 'ČSÚ CEN0402 – byty, Česko, průměrná kupní cena za m²' },
 ]
 
@@ -71,20 +65,7 @@ export default function RealnaInflace() {
     }
   }, [symlogScale])
 
-  const btcPrices = useMemo(() => parseYearlyCsv(btcCsv), [])
-  const goldPrices = useMemo(() => parseYearlyCsv(xauCsv), [])
-  const sp500Prices = useMemo(() => parseYearlyCsv(spyCsv), [])
-  const realEstatePrices = useMemo(() => parseRealEstateNationalFlats(cen0402Csv), [])
-
-  const changesByAsset = useMemo(
-    () => ({
-      btc: yearlyChanges(btcPrices),
-      gold: yearlyChanges(goldPrices),
-      sp500: yearlyChanges(sp500Prices),
-      realEstate: yearlyChanges(realEstatePrices),
-    }),
-    [btcPrices, goldPrices, sp500Prices, realEstatePrices],
-  )
+  const changesByAsset = REAL_INFLATION_CHANGES
 
   const totalWeight = ASSETS.reduce((sum, asset) => sum + weights[asset.key], 0)
 
@@ -183,7 +164,7 @@ export default function RealnaInflace() {
       </p>
 
       <p className="data-source">
-        Zdroje dat: Stooq (BTC.V, XAUUSD, SPY.US – cena na konci roku) · ČSÚ CEN0402
+        Zdroje dat: Stooq (BTC.V, XAUUSD, SPY.US – cena na konci roku přepočtená na CZK kurzem USD) · ČSÚ CEN0402
         (byty v Česku, průměrná kupní cena za m²). Změna = meziroční rozdíl ceny v&nbsp;%.
       </p>
 

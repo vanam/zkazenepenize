@@ -3,10 +3,6 @@ import { Link } from 'react-router-dom'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import EmptyCalculator from '../components/EmptyCalculator.jsx'
 import inflationCsv from '../data/CEN0101H-transformed.csv?raw'
-import btcCsv from '../data/btc_v_y.csv?raw'
-import xauCsv from '../data/xauusd_y.csv?raw'
-import spyCsv from '../data/spy_us_y.csv?raw'
-import cen0402Csv from '../data/CEN0402-transformed.csv?raw'
 import { useIncome } from '../state/income-context.js'
 import { useSettings } from '../state/settings-context.js'
 import { formatCzk, formatNumber, formatSignedPercentage, formatYearCount, getChangeClassName, mergeIncomeYears, parseInflationCsv } from '../lib/utils.js'
@@ -37,19 +33,10 @@ export default function PrijemVCzk() {
   // Fresh weights on every render so changes made on the RealnaInflace
   // page apply as soon as the user navigates here.
   const realWeights = loadRealInflationWeights()
-  const realInflationSources = useMemo(
-    () => ({
-      btcCsv,
-      xauCsv,
-      sp500Csv: spyCsv,
-      realEstateCsv: cen0402Csv,
-    }),
-    [],
-  )
   const realInflationByYear = useMemo(
-    () => computeRealInflationByYear(realInflationSources, realWeights),
+    () => computeRealInflationByYear(realWeights),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [realInflationSources, realWeights.btc, realWeights.gold, realWeights.sp500, realWeights.realEstate],
+    [realWeights.btc, realWeights.gold, realWeights.sp500, realWeights.realEstate],
   )
 
   // Effective yearly rate: real basket when enabled and available,
