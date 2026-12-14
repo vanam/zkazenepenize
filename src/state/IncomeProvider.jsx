@@ -46,12 +46,12 @@ function loadStored(storageKey) {
   }
 }
 
+// Shared links are kept in memory only so they never overwrite the
+// visitor's own saved data. Reloading or clearing returns to it.
 function initialStored(storageKey, paramName, sharedName) {
   const sharedText = readUrlCsv(paramName)
   if (sharedText) {
-    const next = { fileName: sharedName, uploadedAt: new Date().toISOString(), text: sharedText }
-    store(storageKey, next)
-    return next
+    return { fileName: sharedName, uploadedAt: new Date().toISOString(), text: sharedText, shared: true }
   }
   return loadStored(storageKey)
 }
@@ -101,6 +101,13 @@ function useIncomeDataset(storageKey, paramName, sharedName) {
   }
 
   function clear() {
+    if (stored?.shared) {
+      // Dismiss the shared view and fall back to the visitor's own data.
+      setStored(loadStored(storageKey))
+      setErrors([])
+      setWarnings([])
+      return
+    }
     try {
       localStorage.removeItem(storageKey)
     } catch {
