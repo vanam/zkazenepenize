@@ -324,22 +324,25 @@ export default function Home() {
 
         {mode === 'file' ? (
           <>
-            <label className={dragOver ? 'dropzone dropzone-active' : 'dropzone'}>
+            <label
+              className={dragOver ? 'dropzone dropzone-active' : 'dropzone'}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDragOver(true)
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDragOver(false)
+                handleFile(e.dataTransfer.files?.[0])
+              }}
+            >
               <input
                 ref={fileInputRef}
                 type="file"
                 accept=".csv,text/csv"
                 hidden
                 onChange={handleInputChange}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setDragOver(true)
-                }}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setDragOver(false)
-                  handleFile(e.dataTransfer.files?.[0])
-                }}
               />
               <span className="dropzone-file" aria-hidden="true"><Icon name="upload" size={24} /></span>
               <span className="dropzone-copy">
