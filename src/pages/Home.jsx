@@ -16,7 +16,7 @@ import {
   getInflationCardClassName,
   parseAverageWageCsv,
   parseInflationCsv,
-  parseNumberCs,
+  parseIncomeCs,
 } from '../lib/utils.js'
 
 const AVERAGE_WAGE_ROWS = parseAverageWageCsv(averageWageCsv)
@@ -61,7 +61,7 @@ function validateDraft(draft) {
       errors.push(`${label}: rok musí být mezi ${YEAR_MIN} a ${YEAR_MAX}.`)
       return
     }
-    const incomeCzk = parseNumberCs(incomeRaw)
+    const incomeCzk = parseIncomeCs(incomeRaw)
     if (!incomeRaw || !Number.isFinite(incomeCzk) || incomeCzk <= 0) {
       errors.push(`${label}: příjem v CZK musí být kladné číslo.`)
       return

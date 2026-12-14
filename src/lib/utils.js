@@ -70,6 +70,18 @@ export function parseNumberCs(raw) {
   return Number(s)
 }
 
+// Parses a CZK income amount. Incomes are whole crowns, so a lone "." or ","
+// before groups of exactly three digits ("350.000", "1,234,567") is read as
+// a thousands separator rather than a decimal point.
+export function parseIncomeCs(raw) {
+  if (typeof raw === 'number') return raw
+  const compact = String(raw).replace(/\s/g, '').replace(/(czk|kč)$/i, '')
+  if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(compact) || /^[1-9]\d{0,2}(,\d{3})+$/.test(compact)) {
+    return Number(compact.replace(/[.,]/g, ''))
+  }
+  return parseNumberCs(compact)
+}
+
 export function detectDelimiter(line) {
   let commas = 0
   let semis = 0
@@ -159,7 +171,7 @@ export function parseIncomeCsv(text) {
       errors.push(`Řádek ${lineNo}: rok musí být mezi ${YEAR_MIN} a ${YEAR_MAX}.`)
       continue
     }
-    const incomeCzk = parseNumberCs(incomeRaw)
+    const incomeCzk = parseIncomeCs(incomeRaw)
     if (!Number.isFinite(incomeCzk) || incomeCzk <= 0) {
       errors.push(`Řádek ${lineNo}: příjem v CZK není platné kladné číslo.`)
       continue
