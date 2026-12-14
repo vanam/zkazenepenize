@@ -214,15 +214,16 @@ export function parseAverageWageCsv(text) {
   return rows
 }
 
-export function buildAverageWageIncome(wageRows, county, multiplier, currentYear = YEAR_MAX) {
+// Annual net income estimate per year from the newest quarter available
+// for that year (Q4 for complete years, the latest one for the newest year).
+export function buildAverageWageIncome(wageRows, county, multiplier) {
   const selectedByYear = new Map()
   for (const row of wageRows) {
     const matchesGeography = county ? row.county === county : row.county === '' && row.region === ''
     if (!matchesGeography) continue
-    if (row.year !== currentYear && row.quarter !== 4) continue
 
     const selected = selectedByYear.get(row.year)
-    if (!selected || (row.year === currentYear && row.quarter > selected.quarter)) {
+    if (!selected || row.quarter > selected.quarter) {
       selectedByYear.set(row.year, row)
     }
   }
