@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import averageWageCsv from '../data/MZDQ1T5-transform.csv?raw'
 import CalculatorCard from '../components/CalculatorCard.jsx'
 import Icon from '../components/Icon.jsx'
@@ -99,16 +99,20 @@ export default function Home() {
     ? benchmark.rows.map((row) => `${row.year}:${row.incomeCzk}`).join('|')
     : ''
 
-  useEffect(() => {
-    setDraft(rows.length > 0 ? rowsToDraft(rows) : [emptyRow(), emptyRow()])
+  // Reset derived UI state during render when the underlying data changes.
+  const [seenDataSignature, setSeenDataSignature] = useState(dataSignature)
+  if (seenDataSignature !== dataSignature) {
+    setSeenDataSignature(dataSignature)
+    setDraft(rowsToDraft(rows))
     setFormErrors([])
     setShareCopied(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSignature])
+  }
 
-  useEffect(() => {
+  const [seenBenchmarkSignature, setSeenBenchmarkSignature] = useState(benchmarkSignature)
+  if (seenBenchmarkSignature !== benchmarkSignature) {
+    setSeenBenchmarkSignature(benchmarkSignature)
     setShareCopied(false)
-  }, [benchmarkSignature])
+  }
 
   async function handleFile(file) {
     await upload(file)
@@ -564,11 +568,13 @@ function BenchmarkPanel({ benchmark, onShare }) {
   const [multiplier, setMultiplier] = useState(1)
   const dataSignature = hasData ? rows.map((row) => `${row.year}:${row.incomeCzk}`).join('|') : ''
 
-  useEffect(() => {
-    setDraft(rows.length > 0 ? rowsToDraft(rows) : [emptyRow(), emptyRow()])
+  // Reset the draft during render when the uploaded/saved data changes.
+  const [seenDataSignature, setSeenDataSignature] = useState(dataSignature)
+  if (seenDataSignature !== dataSignature) {
+    setSeenDataSignature(dataSignature)
+    setDraft(rowsToDraft(rows))
     setFormErrors([])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSignature])
+  }
 
   function updateDraft(index, field, value) {
     setDraft((previous) => previous.map((row, i) => (i === index ? { ...row, [field]: value } : row)))
