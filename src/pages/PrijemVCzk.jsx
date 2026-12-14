@@ -203,7 +203,7 @@ export default function PrijemVCzk() {
           <div className={`stat-card ${getChangeClassName(realChangePct)}`}>
             <span className="stat-label">Změna kupní síly</span>
             <strong>{formatSignedPercentage(realChangePct)}</strong>
-            <span className="stat-sub">v cenách roku {baseYear}, mezi {first.year} a {last.year}</span>
+            <span className="stat-sub">v cenách roku {baseYear}, mezi {realFirst.rok} a {realLast.rok}</span>
           </div>
         )}
       </div>
