@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import averageWageCsv from '../data/MZDQ1T5-transform.csv?raw'
 import CalculatorCard from '../components/CalculatorCard.jsx'
 import Icon from '../components/Icon.jsx'
@@ -113,6 +113,17 @@ export default function Home() {
     setSeenBenchmarkSignature(benchmarkSignature)
     setShareCopied(false)
   }
+
+  // Home is lazy-loaded, so App's hash scroll can run before #data exists.
+  // Scroll again once this page has mounted.
+  useEffect(() => {
+    try {
+      const id = decodeURIComponent(window.location.hash.slice(1))
+      if (id) document.getElementById(id)?.scrollIntoView()
+    } catch {
+      // Ignore malformed hashes.
+    }
+  }, [])
 
   async function handleFile(file) {
     await upload(file)
